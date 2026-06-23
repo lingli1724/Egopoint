@@ -1,61 +1,84 @@
 # Beyond Language: Grounding Referring Expressions with Hand Pointing in Egocentric Vision
 
-> **ECCV 2026** · Anonymous Submission #4558
+<p align="center">
+  <a href="https://arxiv.org/abs/2603.26646"><img src="https://img.shields.io/badge/arXiv-2603.26646-b31b1b.svg" alt="arXiv"/></a>
+  <a href="https://liubw20050702.github.io/ECCV26_EgoHand/#download"><img src="https://img.shields.io/badge/Dataset-EgoPoint--Ground-blue.svg" alt="Dataset"/></a>
+  <a href="https://eccv.ecva.net/"><img src="https://img.shields.io/badge/ECCV-2026-green.svg" alt="ECCV 2026"/></a>
+</p>
+
+<p align="center">
+  <b>Ling Li, Bowen Liu, Zinuo Zhan, Peng Jie, Jianhui Zhong, Kenglun Chang, Zhidong Deng</b>
+</p>
 
 ---
 
 ## Overview
 
 <p align="center">
-  <img src="assets/fig1_dataset_overview.png" width="800" alt="Fig. 1: EgoPoint Ground Dataset overview"/>
+  <img src="assets/fig1_dataset_overview.png" width="800" alt="Fig. 1: EgoPoint-Ground dataset overview"/>
 </p>
 
-**EgoPoint-Ground** is the first large-scale multimodal dataset for **egocentric deictic visual grounding** — localizing the object a person is pointing at from a first-person perspective, combining hand gesture cues with natural language.
+Traditional Visual Grounding (VG) relies solely on textual descriptions to localize objects, a paradigm that inherently struggles with **linguistic ambiguity** — e.g., *"Give me that cake"* when multiple cakes are visible. This work explicitly treats the hand pointing gesture as a grounding signal, studying the tripartite relationship between **language**, **gesture**, and **visual target**.
 
-Traditional Visual Grounding (VG) relies solely on text descriptions, which inherently struggles with linguistic ambiguity (e.g., *"Give me that cake"* when multiple cakes are visible). Our work explicitly treats the hand gesture as a grounding signal, studying the tripartite relationship between **language**, **gesture**, and **visual target**.
+We introduce **EgoPoint-Ground**, the first large-scale multimodal dataset for egocentric deictic visual grounding, comprising over **15,000 interactive samples** captured in complex real-world scenes. Building on this dataset, we propose **SV-CoT**, a Spatial-Reasoning Visual Chain-of-Thought framework that synergizes gestural and linguistic cues, achieving an **11.7% improvement** over existing methods.
+
+> **[Paper (arXiv)](https://arxiv.org/abs/2603.26646)** | **[Dataset & Download](https://liubw20050702.github.io/ECCV26_EgoHand/#download)**
 
 ---
 
 ## Dataset
 
-Each sample contains rich multi-modal annotations:
-- **Hand bounding box** and **2D pose keypoints** (21 joints)
-- **Target object bounding box**
-- **Fine-grained captions** for the hand, the target object, and the full scene
-- **Visual QA pairs** about the pointed-at object
-- **Underspecified referent** — a natural language query with intentional ambiguity
+### Annotations
 
-### Data Collection & Annotation Pipeline
+Each sample in EgoPoint-Ground provides rich multi-modal supervision:
+
+| Annotation | Description |
+|---|---|
+| Hand bounding box | Pixel-level localization of the pointing hand |
+| Hand 2D pose | 21 keypoints (fingertips, joints, wrist) |
+| Target object bounding box | Ground-truth localization of the pointed-at object |
+| Hand caption | Fine-grained natural language description of the hand |
+| Object caption | Fine-grained description of the target object |
+| Scene caption | Full-image description with spatial context |
+| Visual QA pairs | Question–answer pairs about the pointed-at object |
+| Underspecified referent | Ambiguous language query requiring gesture to resolve |
+
+### Data Collection and Annotation Pipeline
 
 <p align="center">
   <img src="assets/fig4_annotation_pipeline.png" width="800" alt="Fig. 4: Multi-stage data collection and annotation pipeline"/>
 </p>
 
-The dataset uses a **Hybrid Data Generation Paradigm** combining three source types:
-1. **Real-World Capture** — Researchers wearing smart glasses recorded natural egocentric pointing moments (Stage 1)
-2. **Synthetic Generation** — LMM-aided synthesis of challenging referential scenarios with occlusions and complex lighting (Stage 2)
-3. **Image Editing** — Third-person images edited via LMM to inject egocentric pointing context (Stage 3)
+The dataset is built via a **Hybrid Data Generation Paradigm** combining three complementary sources:
 
-All samples undergo expert human annotation, LLM-based caption rewriting, and multi-round quality filtering.
+1. **Real-World Capture** — Researchers wearing smart glasses recorded natural first-person pointing moments across diverse environments (supermarkets, homes, outdoors).
+2. **Synthetic Generation** — An LMM-aided pipeline synthesizes challenging referential scenarios involving occlusions, cluttered scenes, and complex lighting conditions.
+3. **Image Editing** — Third-person images from existing datasets are edited via LMM-guided prompts to inject a plausible egocentric pointing context.
+
+All samples undergo expert human annotation, LLM-based caption rewriting, and multi-round quality filtering to ensure annotation accuracy and linguistic diversity.
+
+**[Download the dataset →](https://liubw20050702.github.io/ECCV26_EgoHand/#download)**
 
 ---
 
 ## Benchmark Tasks
 
+We define five evaluation tasks of increasing complexity:
+
 | Task | Input | Output | Description |
 |------|-------|--------|-------------|
-| **REC** | Image + text description | Object bbox | Referring Expression Comprehension |
-| **POG** | Image + hand bbox | Object bbox | Physical Pointing-Only Grounding |
-| **EDG** | Image + hand bbox + text | Object bbox | Egocentric Deictic Grounding |
-| **D-VQA** | Image + hand bbox + question | Answer | Directional Visual Question Answering |
-| **METHOD** | Image + hand bbox + query | Object bbox | Our SV-CoT baseline (Qwen) |
+| **D-REC** | Image + text description | Object bbox | Language-only baseline; tests linguistic grounding without gesture |
+| **POG** | Image + hand bbox | Object bbox | Physical Pointing-Only Grounding; tests pure gestural grounding |
+| **EDG** | Image + hand bbox + text | Object bbox | Egocentric Deictic Grounding; joint gestural + linguistic grounding |
+| **D-VQA** | Image + hand bbox + question | Answer | Directional VQA over the pointed-at object |
+| **METHOD** | Image + hand bbox + query | Object bbox | Our SV-CoT baseline (Qwen3-VL) |
 
 ---
 
 ## Evaluated Models
 
-| Model | REC | POG | EDG | D-VQA | METHOD |
-|-------|:---:|:---:|:---:|:-----:|:------:|
+| Model | D-REC | POG | EDG | D-VQA | SV-CoT |
+|-------|:-----:|:---:|:---:|:-----:|:------:|
 | DeepSeek-OCR | ✓ | ✓ | | | |
 | DeepSeek-VL2 | ✓ | ✓ | ✓ | ✓ | |
 | Ferret | ✓ | ✓ | ✓ | ✓ | |
@@ -68,25 +91,27 @@ All samples undergo expert human annotation, LLM-based caption rewriting, and mu
 
 ---
 
-## SV-CoT: Spatial-Reasoning Visual Chain-of-Thought
+## Method: SV-CoT
 
-Our proposed baseline (Qwen) decomposes pointing grounding into three explicit reasoning steps:
+The **Spatial-Reasoning Visual Chain-of-Thought (SV-CoT)** framework reformulates pointing grounding as a structured three-step inference process:
 
 ```
-Step 1 — r_dir:   Infer pointing direction from hand orientation (directional estimation)
-Step 2 — r_path:  Trace virtual ray L(t) = P_hand + t·v; prune candidate regions Ω
-Step 3 — r_ref:   Verify semantic consistency with the language query; pick final target
+r_dir  →  r_path  →  r_ref
 ```
 
-A **Spatial Anchor** encodes the hand bounding box as discrete spatial tokens `<bin_N>` (N=1000) for coordinate-to-token alignment inside the MLLM. If predicted confidence falls below threshold `τ`, the prediction is explicitly rejected (`bbox_2d = null`).
+1. **Directional Estimation (`r_dir`)** — Infers the 3D pointing direction **v** from the hand orientation in the image.
+2. **Geometric Trajectory Simulation (`r_path`)** — Traces a virtual ray *L(t) = P_hand + t·**v*** from the hand centroid and identifies a candidate set Ω of intersecting visual regions.
+3. **Semantic Verification (`r_ref`)** — Scores each candidate region against the language query Q and selects *argmax\_ω Ψ(ω, Q)* as the final prediction.
 
-Model output format:
+**Spatial Anchor tokens** encode the hand bounding box as discrete bin tokens `<bin_N>` (N = 1000) aligned to the model's vocabulary, bridging coordinate representation and language token space. If the predicted confidence falls below threshold τ, the sample is explicitly rejected (`bbox_2d = null`).
+
+Model output schema:
 ```json
 {
   "reasoning": {
-    "r_dir": "The index finger is oriented toward the upper right...",
-    "r_path": "Tracing the ray, the dominant region contains...",
-    "r_ref": "This matches the query description..."
+    "r_dir":  "The index finger is oriented toward the upper-right...",
+    "r_path": "Tracing the ray, the dominant intersecting region contains...",
+    "r_ref":  "This region matches the query description, confidence 0.92..."
   },
   "confidence": 0.92,
   "bbox_2d": [312, 145, 598, 490]
@@ -101,15 +126,15 @@ Model output format:
 .
 ├── <Model>/
 │   └── benchmark_eval/
-│       ├── REC/main.py        # Referring Expression Comprehension
-│       ├── POG/main.py        # Physical Pointing-Only Grounding
-│       ├── EDG/main.py        # Egocentric Deictic Grounding
-│       ├── D-VQA/main.py      # Directional VQA
-│       └── METHOD/main.py     # SV-CoT baseline (Qwen only)
+│       ├── REC/main.py        # D-REC: language-only grounding baseline
+│       ├── POG/main.py        # POG: physical pointing-only grounding
+│       ├── EDG/main.py        # EDG: egocentric deictic grounding
+│       ├── D-VQA/main.py      # D-VQA: directional visual question answering
+│       └── METHOD/main.py     # SV-CoT baseline (Qwen3-VL only)
 ├── eval-utils/
-│   ├── recompute_iou_on_RealData.py   # Recompute IoU on RealData/ClearData subsets
-│   └── recompute_acc_on_RealData.py   # Recompute accuracy on RealData/ClearData subsets
-└── assets/                            # Paper figures
+│   ├── recompute_iou_on_RealData.py   # Filter & recompute IoU on data subsets
+│   └── recompute_acc_on_RealData.py   # Filter & recompute accuracy on data subsets
+└── assets/                            # Paper figures used in this README
 ```
 
 Models: `DeepSeek-OCR` · `DeepSeek-VL2` · `Ferret` · `Florence2` · `GroundingGPT` · `InternVL` · `LLaVA-OneVision` · `LLaVA-v1.5` · `Qwen`
@@ -122,22 +147,22 @@ Models: `DeepSeek-OCR` · `DeepSeek-VL2` · `Ferret` · `Florence2` · `Groundin
 pip install torch transformers Pillow tqdm
 ```
 
-Each model may require its own conda environment. Refer to the respective model's official repository for setup details.
+> Each model requires its own environment. Please refer to the respective model's official repository for detailed setup instructions before running evaluation.
 
 ---
 
 ## Running Evaluations
 
-All scripts share a common interface. Bounding box coordinates use a [0, 1000] relative scale unless noted.
+All scripts accept a common set of arguments. Bounding box coordinates use a normalized [0, 1000] scale relative to image dimensions unless otherwise noted.
 
-### REC / EDG
+### D-REC / EDG
 
 ```bash
 python <Model>/benchmark_eval/REC/main.py \
   --model_dir  /path/to/model \
   --json_root  /path/to/labeled_json \
   --image_root /path/to/images \
-  --output_json ./results/rec_result.json \
+  --output_json results/rec_result.json \
   [--max_new_tokens 64] [--start 0] [--end -1] [--bf16]
 ```
 
@@ -147,7 +172,7 @@ python <Model>/benchmark_eval/REC/main.py \
 python <Model>/benchmark_eval/POG/main.py \
   --model_dir  /path/to/model \
   --data_path  /path/to/data_json \
-  --output_json ./results/pog_result.json \
+  --output_json results/pog_result.json \
   [--max_new_tokens 64] [--start 0] [--end -1] [--bf16]
 ```
 
@@ -158,43 +183,53 @@ python <Model>/benchmark_eval/D-VQA/main.py \
   --model_dir  /path/to/model \
   --json_root  /path/to/labeled_json \
   --image_root /path/to/images \
-  --output_json ./results/dvqa_result.json \
+  --output_json results/dvqa_result.json \
   [--max_new_tokens 64] [--start 0] [--end -1] [--bf16]
 ```
 
-### METHOD (SV-CoT, Qwen only)
+### SV-CoT / METHOD (Qwen3-VL only)
 
 ```bash
 python Qwen/benchmark_eval/METHOD/main.py \
   --model_dir   /path/to/model \
   --json_root   /path/to/labeled_json \
   --image_root  /path/to/images \
-  --output_json ./results/method_result.json \
+  --output_json results/method_result.json \
   --tau 0.30 \
   [--coord_mode auto] [--max_new_tokens 128] [--bf16]
 ```
 
-`--tau` is the explicit reject threshold; samples with predicted confidence below this value are treated as no-prediction.
+`--tau` sets the explicit reject threshold τ. Predictions with confidence below this value are treated as abstentions.
 
-### Common Arguments
+### Argument Reference
 
 | Argument | Description | Default |
 |----------|-------------|---------|
-| `--model_dir` | Path to the pretrained model | required |
-| `--json_root` | Root directory of annotation JSONs | `/path/to/labeled_json` |
+| `--model_dir` | Path to the pretrained model weights | required |
+| `--json_root` | Root directory of annotation JSON files | `/path/to/labeled_json` |
 | `--image_root` | Root directory of images | `/path/to/images` |
-| `--output_json` | Output result file path | required |
-| `--max_new_tokens` | Max tokens to generate | 64 |
-| `--start` / `--end` | Evaluate a slice of the dataset | 0 / -1 (all) |
-| `--bf16` | Use bfloat16 precision | False |
+| `--output_json` | Path for the output results file | required |
+| `--max_new_tokens` | Maximum number of tokens to generate | 64 |
+| `--start` / `--end` | Evaluate a contiguous slice of the dataset | 0 / -1 (all) |
+| `--bf16` | Run inference in bfloat16 precision | False |
+| `--tau` | Confidence threshold for explicit reject (METHOD only) | 0.30 |
+| `--coord_mode` | Coordinate output mode: `auto`, `relative`, `absolute` (METHOD only) | `auto` |
 
 ---
 
 ## Output Format
 
+Each evaluation script writes a structured JSON result file:
+
 ```json
 {
-  "meta": { "model_dir": "...", "count": 1000, "valid_iou_count": 950, ... },
+  "meta": {
+    "model_dir": "...",
+    "count": 1000,
+    "valid_iou_count": 950,
+    "gt_iou_count": 1000,
+    "parsed_ok": 960
+  },
   "metrics": {
     "iou@0.3": 0.72,
     "iou@0.5": 0.61,
@@ -204,9 +239,11 @@ python Qwen/benchmark_eval/METHOD/main.py \
   "results": [
     {
       "index": 0,
+      "json_path": "...",
       "image": "...",
-      "gt":   { "bbox_2d_abs": [x1,y1,x2,y2], "bbox_2d": [rel...] },
-      "pred": { "bbox_2d_abs": [x1,y1,x2,y2], "bbox_2d": [rel...] },
+      "image_size": [640, 480],
+      "gt":   { "bbox_2d_abs": [x1, y1, x2, y2], "bbox_2d": [r1, r2, r3, r4] },
+      "pred": { "bbox_2d_abs": [x1, y1, x2, y2], "bbox_2d": [r1, r2, r3, r4] },
       "iou": 0.83,
       "raw_text": "...",
       "error": null
@@ -219,23 +256,25 @@ python Qwen/benchmark_eval/METHOD/main.py \
 
 ## Recomputing Metrics on Data Subsets
 
-### IoU Metrics (REC / POG / EDG / METHOD)
+After running any evaluation, use `eval-utils` to isolate results on the **RealData** (real-captured only) and **ClearData** (real + clear synthetic) subsets and recompute metrics accordingly.
+
+### IoU-based Tasks (D-REC / POG / EDG / METHOD)
 
 ```bash
 python eval-utils/recompute_iou_on_RealData.py \
-  --root /path/to/result_dir \
+  --root      /path/to/result_dir \
   --real-meta /path/to/real_data_meta.json
 ```
 
-Outputs per input JSON:
-- `<name>-on_RealData.json` — real-captured subset only
+Generates two filtered output files per input:
+- `<name>-on_RealData.json` — real-captured images only
 - `<name>-on_ClearData.json` — clear/real combined subset
 
-### Accuracy Metrics (D-VQA)
+### Accuracy-based Tasks (D-VQA)
 
 ```bash
 python eval-utils/recompute_acc_on_RealData.py \
-  --root /path/to/result_dir_or_file \
+  --root      /path/to/result_dir_or_file \
   --real-meta /path/to/real_data_meta.json
 ```
 
@@ -243,18 +282,23 @@ python eval-utils/recompute_acc_on_RealData.py \
 
 ## Citation
 
+If you find this work useful in your research, please consider citing:
+
 ```bibtex
-@inproceedings{egopoint2026eccv,
+@inproceedings{li2026beyond,
   title     = {Beyond Language: Grounding Referring Expressions with Hand Pointing in Egocentric Vision},
+  author    = {Li, Ling and Liu, Bowen and Zhan, Zinuo and Jie, Peng and Zhong, Jianhui and Chang, Kenglun and Deng, Zhidong},
   booktitle = {European Conference on Computer Vision (ECCV)},
   year      = {2026},
+  eprint    = {2603.26646},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url       = {https://arxiv.org/abs/2603.26646}
 }
 ```
-
-> Author list will be added upon paper publication.
 
 ---
 
 ## License
 
-This project is released for research purposes.
+This project is released for research purposes only. The dataset is accessible via the [project page](https://liubw20050702.github.io/ECCV26_EgoHand/#download). If you use the data, please comply with the dataset's terms of use.
