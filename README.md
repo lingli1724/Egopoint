@@ -22,8 +22,7 @@ Traditional Visual Grounding (VG) relies solely on textual descriptions to local
 
 We introduce **EgoPoint-Ground**, the first large-scale multimodal dataset for egocentric deictic visual grounding, comprising over **15,000 interactive samples** captured in complex real-world scenes. Building on this dataset, we propose **SV-CoT**, a Spatial-Reasoning Visual Chain-of-Thought framework that synergizes gestural and linguistic cues, achieving an **11.7% improvement** over existing methods.
 
-> **[Paper (arXiv)](https://arxiv.org/abs/2603.26646)** | **[Dataset & Download](https://liubw20050702.github.io/ECCV26_EgoHand/#download)**
-
+> **[Paper (arXiv)](https://arxiv.org/abs/2603.26646)** | **[Dataset introduction](https://liubw20050702.github.io/ECCV26_EgoHand/#download)** | **[Dataset Download] (https://drive.google.com/drive/folders/1a5S6rdP2tOaL1l5aU-2eiphVi4N38vFS?usp=sharing)**
 ---
 
 ## Dataset
@@ -57,7 +56,7 @@ The dataset is built via a **Hybrid Data Generation Paradigm** combining three c
 
 All samples undergo expert human annotation, LLM-based caption rewriting, and multi-round quality filtering to ensure annotation accuracy and linguistic diversity.
 
-**[Download the dataset →](https://liubw20050702.github.io/ECCV26_EgoHand/#download)**
+**[Download the dataset →](https://liubw20050702.github.io/ECCV26_EgoHand/#download)\(https://drive.google.com/drive/folders/1a5S6rdP2tOaL1l5aU-2eiphVi4N38vFS?usp=sharing)**
 
 ---
 
